@@ -404,3 +404,35 @@
     display: none; /* Uses the panel's PREV / NEXT footer on narrow screens */
   }
 }
+/* Tablets & Narrow Desktops */
+@media (max-width: 1180px) {
+  .section-navigation {
+    top: 66px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    gap: 2px;
+    max-width: 92vw;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .section-navigation::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-link {
+    padding: 6px 10px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  .section-panel {
+    width: min(350px, 46vw);
+    right: 4%;
+  }
+
+  .side-section-arrow.right {
+    right: calc(min(350px, 46vw) + 6%);
+  }
+}

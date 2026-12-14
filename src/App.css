@@ -1,26 +1,92 @@
-
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html,
 body,
 #root {
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   overflow: hidden;
-}
-
-body {
   background: #101014;
-  font-family: Arial, sans-serif;
+  touch-action: none;
 }
 
 .portfolio {
-  width: 100%;
-  height: 100vh;
   position: relative;
+  width: 100vw;
+  height: 100dvh;
   overflow: hidden;
+}
+
+/* Rotate Device Overlay (hidden by default) */
+.rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #0d0d12;
+  color: #ffffff;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.rotate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 280px;
+}
+
+.rotate-phone-icon {
+  width: 44px;
+  height: 76px;
+  border: 2.5px solid #ed2638;
+  border-radius: 10px;
+  position: relative;
+  animation: rotateHint 2.2s ease-in-out infinite;
+  box-shadow: 0 0 24px rgba(237, 38, 56, 0.35);
+}
+
+.rotate-phone-icon::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.rotate-card h2 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.rotate-card p {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@keyframes rotateHint {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Trigger on phones held in portrait mode */
+@media (max-width: 900px) and (orientation: portrait) {
+  .rotate-overlay {
+    display: flex;
+  }
 }

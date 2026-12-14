@@ -77,7 +77,14 @@ function App() {
       <Navigation onNavigate={handleNavigate} />
 
       <MusicPlayer />
-      
+    {/* Shown automatically on phones held vertically */}
+      <div className="rotate-overlay">
+        <div className="rotate-card">
+          <div className="rotate-phone-icon" />
+          <h2>ROTATE YOUR DEVICE</h2>
+          <p>This 3D experience is designed for horizontal view.</p>
+        </div>
+      </div>  
     </main>
   );
 }

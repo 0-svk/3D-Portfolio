@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect } from "react";
 import "./PortfolioSections.css";
 
 const sections = {
@@ -107,18 +106,52 @@ const navigation = [
 
 export default function PortfolioSections({
   activeSection,
-  onSelect
+  onSelect,
+  onHome
 }) {
-  
+  const data = activeSection ? sections[activeSection] : null;
+  const currentIndex = navigation.findIndex((item) => item.id === activeSection);
 
-  const data = activeSection
-    ? sections[activeSection]
-    : null;
+  const handlePrev = () => {
+    if (currentIndex === -1) {
+      onSelect(navigation[navigation.length - 1].id);
+    } else {
+      const prevIndex = (currentIndex - 1 + navigation.length) % navigation.length;
+      onSelect(navigation[prevIndex].id);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex === -1) {
+      onSelect(navigation[0].id);
+    } else {
+      const nextIndex = (currentIndex + 1) % navigation.length;
+      onSelect(navigation[nextIndex].id);
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "ArrowLeft") handlePrev();
+      if (e.key === "ArrowRight") handleNext();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentIndex]);
 
   return (
     <div className="sections-container">
-
       <nav className="section-navigation">
+        <button
+          className={!activeSection ? "section-link active" : "section-link"}
+          onClick={onHome}
+          title="Return to homepage"
+        >
+          HOME
+        </button>
+
+        <span className="nav-divider" />
+
         {navigation.map((item) => (
           <button
             key={item.id}
@@ -128,92 +161,128 @@ export default function PortfolioSections({
                 : "section-link"
             }
             onClick={() =>
-  onSelect(activeSection === item.id ? null : item.id)
-}
+              onSelect(activeSection === item.id ? null : item.id)
+            }
           >
             {item.label}
           </button>
         ))}
       </nav>
 
+      {/* Left & Right Section Arrows flanking the 3D Car */}
       {data && (
-        <section className="section-panel">
-
+        <>
           <button
-            className="section-close"
-            onClick={() => onSelect(null)}
-            aria-label="Close section"
+            className="side-section-arrow left"
+            onClick={handlePrev}
+            title="Previous section"
+            aria-label="Previous section"
           >
-            ×
+            &#8592;
           </button>
 
-          <span className="section-number">
-            {data.number} / 05
-          </span>
-
-          <p className="section-subtitle">
-            {data.subtitle}
-          </p>
-
-          <h2>{data.title}</h2>
-
-          {data.description && (
-            <p className="section-description">
-              {data.description}
-            </p>
-          )}
-
-          {data.details && (
-            <div className="section-details">
-              {data.details.map((item) => (
-                <span key={item} className="detail-item">
-                  {item}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {data.groups && (
-            <div className="skill-groups">
-              {data.groups.map((group) => (
-                <div key={group.name} className="skill-group">
-                  <h3>{group.name}</h3>
-                  <div className="skill-tags">
-                    {group.items.map((skill) => (
-                      <span key={skill}>{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {data.entries && (
-            <div className="section-entries">
-              {data.entries.map((entry) => (
-                <article
-                  key={entry.role || entry.name}
-                  className="section-entry"
-                >
-                  <h3>
-                    {entry.role || entry.name}
-                  </h3>
-
-                  {entry.company && (
-                    <span className="entry-company">
-                      {entry.company}
-                    </span>
-                  )}
-
-                  <p>{entry.description}</p>
-                </article>
-              ))}
-            </div>
-          )}
-
-        </section>
+          <button
+            className="side-section-arrow right"
+            onClick={handleNext}
+            title="Next section"
+            aria-label="Next section"
+          >
+            &#8594;
+          </button>
+        </>
       )}
 
+      {data && (
+        <section key={activeSection} className="section-panel">
+          <div className="section-panel-body">
+            <button
+              className="section-close"
+              onClick={onHome}
+              aria-label="Close section"
+            >
+              ×
+            </button>
+
+            <span className="section-number">
+              {data.number} / 05
+            </span>
+
+            <p className="section-subtitle">
+              {data.subtitle}
+            </p>
+
+            <h2>{data.title}</h2>
+
+            {data.description && (
+              <p className="section-description">
+                {data.description}
+              </p>
+            )}
+
+            {data.details && (
+              <div className="section-details">
+                {data.details.map((item) => (
+                  <span key={item} className="detail-item">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {data.groups && (
+              <div className="skill-groups">
+                {data.groups.map((group) => (
+                  <div key={group.name} className="skill-group">
+                    <h3>{group.name}</h3>
+                    <div className="skill-tags">
+                      {group.items.map((skill) => (
+                        <span key={skill}>{skill}</span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {data.entries && (
+              <div className="section-entries">
+                {data.entries.map((entry) => (
+                  <article
+                    key={entry.role || entry.name}
+                    className="section-entry"
+                  >
+                    <h3>{entry.role || entry.name}</h3>
+
+                    {entry.company && (
+                      <span className="entry-company">
+                        {entry.company}
+                      </span>
+                    )}
+
+                    <p>{entry.description}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="section-footer">
+            <button className="section-nav-btn prev" onClick={handlePrev}>
+              <span className="nav-arrow">&#8592;</span>
+              <span>PREV</span>
+            </button>
+
+            <button className="section-nav-btn home-btn" onClick={onHome}>
+              HOME
+            </button>
+
+            <button className="section-nav-btn next" onClick={handleNext}>
+              <span>NEXT</span>
+              <span className="nav-arrow">&#8594;</span>
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

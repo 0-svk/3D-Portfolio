@@ -101,3 +101,25 @@
     opacity: 0;
   }
 }
+.car-hotspot.active {
+  gap: 7px;
+  padding: 0 12px 0 9px;
+  background: #ed2638;
+  border-color: #ff4b5c;
+  box-shadow: 0 0 22px rgba(237, 38, 56, 0.6);
+}
+
+.car-hotspot.active .hotspot-dot {
+  background: #ffffff;
+  box-shadow: 0 0 10px #ffffff;
+}
+
+.car-hotspot.active .hotspot-dot::after {
+  opacity: 0;
+  animation: none;
+}
+
+.car-hotspot.active .hotspot-label {
+  max-width: 110px;
+  opacity: 1;
+}

@@ -267,3 +267,140 @@
     max-height: 55vh;
   }
 }
+.nav-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+}
+
+.section-arrow-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.section-arrow-btn:hover {
+  background: #ed2638;
+  border-color: #ed2638;
+  color: #ffffff;
+}
+
+/* Keep the panel footer pinned and only scroll the body */
+.section-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.section-panel-body {
+  padding: 28px 30px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.section-panel-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.section-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.section-footer {
+  margin-top: 0;
+  padding: 14px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 14, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.section-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.section-nav-btn:hover {
+  background: rgba(237, 38, 56, 0.2);
+  border-color: rgba(237, 38, 56, 0.65);
+  color: #ffffff;
+}
+/* Side Section Arrows Flanking the 3D Car */
+.side-section-arrow {
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 18, 24, 0.72);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.side-section-arrow.left {
+  left: 2.5%;
+}
+
+.side-section-arrow.right {
+  right: calc(min(390px, 88vw) + 8%);
+}
+
+.side-section-arrow:hover {
+  background: #ed2638;
+  border-color: #ed2638;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 0 22px rgba(237, 38, 56, 0.5);
+}
+
+.side-section-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+@media (max-width: 900px) {
+  .side-section-arrow {
+    display: none; /* Uses the panel's PREV / NEXT footer on narrow screens */
+  }
+}

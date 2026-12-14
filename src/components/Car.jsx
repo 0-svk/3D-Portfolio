@@ -1,14 +1,14 @@
 import { useGLTF, Html } from "@react-three/drei";
 import "./Car.css";
 
-function Hotspot({ position, label, onClick, hidden }) {
+function Hotspot({ position, label, hidden, onClick }) {
   if (hidden) return null;
 
   return (
     <Html
       position={position}
       center
-      distanceFactor={4.5} // Smaller, sharper scale so it doesn't swallow the car
+      distanceFactor={4.5}
       zIndexRange={[10, 0]}
       style={{ pointerEvents: "auto" }}
     >
@@ -64,7 +64,7 @@ export default function Car({ onSelect, activeSection }) {
       />
 
       <Hotspot
-        position={[0, 1.05, -0.1]} // Raised slightly so it sits cleanly above the roof
+        position={[0, 1.05, -0.1]}
         label="CONTACT"
         hidden={isPanelOpen}
         onClick={() => onSelect("contact")}

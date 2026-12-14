@@ -16,19 +16,30 @@ function App() {
   const [activeSection, setActiveSection] = useState(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
 
+  const handleHome = () => {
+    setActiveSection(null);
+    setIsHeroVisible(true);
+    setCommand((previous) => ({
+      type: "reset",
+      id: previous.id + 1
+    }));
+  };
+
   const handleSelectSection = (section) => {
+    if (!section) {
+      handleHome();
+      return;
+    }
     setActiveSection(section);
-    setIsHeroVisible(!section);
+    setIsHeroVisible(false);
   };
 
   const handleNavigate = (type) => {
     if (type === "reset") {
-      setActiveSection(null);
-      setIsHeroVisible(true);
-    } else {
-      setIsHeroVisible(false);
+      handleHome();
+      return;
     }
-
+    setIsHeroVisible(false);
     setCommand((previous) => ({
       type,
       id: previous.id + 1
@@ -37,7 +48,7 @@ function App() {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") handleSelectSection(null);
+      if (e.key === "Escape") handleHome();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -59,6 +70,7 @@ function App() {
       <PortfolioSections
         activeSection={activeSection}
         onSelect={handleSelectSection}
+        onHome={handleHome}
       />
 
       <Navigation onNavigate={handleNavigate} />

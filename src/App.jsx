@@ -4,6 +4,7 @@ import Scene from "./components/Scene";
 import Navigation from "./components/Navigation";
 import PortfolioUI from "./components/PortfolioUI";
 import PortfolioSections from "./components/PortfolioSections";
+import MusicPlayer from "./components/MusicPlayer";
 
 import "./App.css";
 
@@ -74,6 +75,9 @@ function App() {
       />
 
       <Navigation onNavigate={handleNavigate} />
+
+      <MusicPlayer />
+      
     </main>
   );
 }

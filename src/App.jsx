@@ -16,9 +16,11 @@ function App() {
 
   const [activeSection, setActiveSection] = useState(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
+  const [isFreeRoam, setIsFreeRoam] = useState(false);
 
   const handleHome = () => {
     setActiveSection(null);
+    setIsFreeRoam(false);
     setIsHeroVisible(true);
     setCommand((previous) => ({
       type: "reset",
@@ -26,11 +28,18 @@ function App() {
     }));
   };
 
+  const handleFreeRoam = () => {
+    setActiveSection(null);
+    setIsHeroVisible(false);
+    setIsFreeRoam(true);
+  };
+
   const handleSelectSection = (section) => {
     if (!section) {
       handleHome();
       return;
     }
+    setIsFreeRoam(false);
     setActiveSection(section);
     setIsHeroVisible(false);
   };
@@ -60,31 +69,40 @@ function App() {
       <Scene
         command={command}
         activeSection={activeSection}
+        isFreeRoam={isFreeRoam}
         onSelect={handleSelectSection}
       />
 
-      <PortfolioUI
-        showHero={isHeroVisible}
-        onExplore={() => handleSelectSection("about")}
-      />
+      {!isFreeRoam && (
+        <PortfolioUI
+          showHero={isHeroVisible}
+          onExplore={() => handleSelectSection("about")}
+        />
+      )}
 
       <PortfolioSections
         activeSection={activeSection}
+        isFreeRoam={isFreeRoam}
         onSelect={handleSelectSection}
         onHome={handleHome}
+        onFreeRoam={handleFreeRoam}
       />
 
-      <Navigation onNavigate={handleNavigate} />
+      <Navigation
+        onNavigate={handleNavigate}
+        isFreeRoam={isFreeRoam}
+        onToggleFreeRoam={() => (isFreeRoam ? handleHome() : handleFreeRoam())}
+      />
 
       <MusicPlayer />
-    {/* Shown automatically on phones held vertically */}
+
       <div className="rotate-overlay">
         <div className="rotate-card">
           <div className="rotate-phone-icon" />
           <h2>ROTATE YOUR DEVICE</h2>
           <p>This 3D experience is designed for horizontal view.</p>
         </div>
-      </div>  
+      </div>
     </main>
   );
 }

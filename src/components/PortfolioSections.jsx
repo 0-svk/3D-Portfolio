@@ -5,13 +5,18 @@ const sections = {
   about: {
     number: "01",
     title: "ABOUT ME",
-    subtitle: "THE DEVELOPER BEHIND THE MACHINE",
+    subtitle: "S VENKATA KRISHNA — FULL STACK SOFTWARE ENGINEER",
     description:
-      "I'm a software developer interested in building scalable backend systems, distributed applications and interactive digital experiences.",
+      "Full Stack Software Engineer specializing in Java, ReactJS, and Python, with a strong focus on cloud-managed applications, network telemetry systems, and GenAI/RAG workflows. Computer Science graduate experienced in scalable database design, query optimization, and end-to-end feature validation.",
     details: [
-      "Software Development",
-      "Backend Engineering",
-      "Problem Solving"
+      "B.Tech Computer Science",
+      "AWS Solutions Architect – Associate",
+      "AWS Cloud Practitioner",
+      "MERN Full Stack (Ethnus)"
+    ],
+    links: [
+      { label: "LINKEDIN", url: "https://www.linkedin.com/in/vkrishnasama/" },
+      { label: "GITHUB", url: "https://github.com/0-svk" }
     ]
   },
 
@@ -21,20 +26,28 @@ const sections = {
     subtitle: "MY TECHNOLOGY STACK",
     groups: [
       {
-        name: "Programming",
-        items: ["Java", "C++", "Python"]
+        name: "Core Languages",
+        items: ["Java", "Python", "JavaScript", "C++", "SQL"]
       },
       {
-        name: "Backend",
-        items: ["Spring Boot", "Microservices", "REST APIs"]
+        name: "Frontend",
+        items: ["ReactJS", "HTML", "CSS", "jQuery", "AJAX"]
       },
       {
-        name: "Frontend & 3D",
-        items: ["React", "Three.js", "JavaScript"]
+        name: "Backend & Cloud",
+        items: ["Spring Boot", "Microservices", "REST APIs", "Node.js", "Flask", "AWS"]
       },
       {
-        name: "Tools",
-        items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code"]
+        name: "Databases",
+        items: ["MySQL", "MongoDB", "SQLite", "Pinecone Vector DB"]
+      },
+      {
+        name: "AI & Automation",
+        items: ["Generative AI", "LLMs", "LangChain", "RAG", "GitHub Copilot", "MS Copilot"]
+      },
+      {
+        name: "Networking & Testing",
+        items: ["Network Monitoring", "Telemetry Analysis", "Cypress", "API Validation", "Git"]
       }
     ]
   },
@@ -45,16 +58,16 @@ const sections = {
     subtitle: "MY PROFESSIONAL JOURNEY",
     entries: [
       {
-        role: "Software Developer",
-        company: "Tata Consultancy Services",
+        role: "Software Engineer",
+        company: "Tata Consultancy Services • Jul 2025 – Present",
         description:
-          "Worked on the GPN project involving migration of legacy COBOL mainframe applications to Java-based microservices."
+          "Collaborating with cross-functional teams to migrate legacy enterprise mainframe applications into scalable Java-based microservices. Architecting modern backend components, optimizing database query efficiency, and driving validation for critical business functionality."
       },
       {
-        role: "AI & Python Intern",
-        company: "Tata Consultancy Services",
+        role: "AI & Python Flask Intern",
+        company: "Tata Consultancy Services • Feb 2025 – Mar 2025",
         description:
-          "Worked with Python, Flask and AI-related application development."
+          "Designed and implemented AI-driven backend workflows using Python and Flask, partnering with UI and backend teams to rapidly prototype and deliver integrated consumer-facing web applications."
       }
     ]
   },
@@ -65,19 +78,19 @@ const sections = {
     subtitle: "THINGS I'VE BUILT",
     entries: [
       {
-        name: "Network Performance Monitoring Platform",
+        name: "Wireless-Ready Network Performance Monitoring & Incident Management",
         description:
-          "A project focused on network monitoring, performance analysis, automation and AI-assisted development."
+          "Java, Spring Boot, ReactJS, Python, MySQL — Multi-tier networking platform with a ReactJS dashboard and Spring Boot REST APIs for device inventory, real-time latency/packet-loss telemetry, and threshold-based alerts. Accelerated development by 30% using GitHub & Microsoft Copilot."
       },
       {
-        name: "AI-Powered RAG Application",
+        name: "IntelliRAG — Multi-Domain AI Knowledge Assistant",
         description:
-          "An application exploring retrieval-augmented generation across DSA, AI/ML and boxing knowledge."
+          "Python, LangChain, Hugging Face, Pinecone — Retrieval-Augmented Generation (RAG) pipeline pairing Hugging Face embeddings with Pinecone Vector Database for low-latency, grounded responses across technical domains."
       },
       {
-        name: "Interactive 3D Portfolio",
+        name: "Interactive 3D Developer Portfolio",
         description:
-          "An interactive developer portfolio built using React, Three.js and React Three Fiber."
+          "React, Three.js, React Three Fiber — Interactive 3D web showcase featuring a Bugatti model, smooth camera transitions, and a YouTube-powered soundtrack player."
       }
     ]
   },
@@ -87,11 +100,14 @@ const sections = {
     title: "CONTACT",
     subtitle: "LET'S CONNECT",
     description:
-      "Interested in software engineering, innovative products and exciting development opportunities.",
+      "Open to software engineering opportunities in full-stack development, cloud-native architecture, and AI-driven systems.",
     details: [
-      "Email: Add your email address",
-      "LinkedIn: Add your profile URL",
-      "GitHub: Add your GitHub URL"
+      "Email: svkseducation@gmail.com",
+      "Phone: +91 8309211881"
+    ],
+    links: [
+      { label: "LINKEDIN", url: "https://www.linkedin.com/in/vkrishnasama/" },
+      { label: "GITHUB", url: "https://github.com/0-svk" }
     ]
   }
 };
@@ -106,8 +122,10 @@ const navigation = [
 
 export default function PortfolioSections({
   activeSection,
+  isFreeRoam,
   onSelect,
-  onHome
+  onHome,
+  onFreeRoam
 }) {
   const data = activeSection ? sections[activeSection] : null;
   const currentIndex = navigation.findIndex((item) => item.id === activeSection);
@@ -141,33 +159,51 @@ export default function PortfolioSections({
 
   return (
     <div className="sections-container">
-      <nav className="section-navigation">
-        <button
-          className={!activeSection ? "section-link active" : "section-link"}
-          onClick={onHome}
-          title="Return to homepage"
-        >
-          HOME
-        </button>
-
-        <span className="nav-divider" />
-
-        {navigation.map((item) => (
+      {isFreeRoam ? (
+        <div className="free-roam-hud">
+          <span className="free-roam-hint">
+            DRAG TO ORBIT • SCROLL TO ZOOM • RIGHT-CLICK TO PAN
+          </span>
           <button
-            key={item.id}
-            className={
-              activeSection === item.id
-                ? "section-link active"
-                : "section-link"
-            }
-            onClick={() =>
-              onSelect(activeSection === item.id ? null : item.id)
-            }
+            className="free-roam-home-btn"
+            onClick={onHome}
+            title="Return to homepage"
           >
-            {item.label}
+            ← HOME
           </button>
-        ))}
-      </nav>
+        </div>
+      ) : (
+        <nav className="section-navigation">
+          <button
+            className={!activeSection ? "section-link active" : "section-link"}
+            onClick={onHome}
+            title="Return to homepage"
+          >
+            HOME
+          </button>
+
+          <span className="nav-divider" />
+
+          {navigation.map((item) => (
+            <button
+              key={item.id}
+              className={
+                activeSection === item.id
+                  ? "section-link active"
+                  : "section-link"
+              }
+              onClick={() =>
+                onSelect(activeSection === item.id ? null : item.id)
+              }
+            >
+              {item.label}
+            </button>
+          ))}
+
+
+          
+        </nav>
+      )}
 
       {/* Left & Right Section Arrows flanking the 3D Car */}
       {data && (
@@ -228,7 +264,22 @@ export default function PortfolioSections({
                 ))}
               </div>
             )}
-
+            {data.links && (
+              <div className="section-social-links">
+                {data.links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="social-link-btn"
+                  >
+                    <span>{link.label}</span>
+                    <span className="social-arrow">↗</span>
+                  </a>
+                ))}
+              </div>
+            )}
             {data.groups && (
               <div className="skill-groups">
                 {data.groups.map((group) => (

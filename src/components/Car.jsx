@@ -1,9 +1,7 @@
 import { useGLTF, Html } from "@react-three/drei";
 import "./Car.css";
 
-function Hotspot({ position, label, hidden, onClick }) {
-  if (hidden) return null;
-
+function Hotspot({ position, label, onClick }) {
   return (
     <Html
       position={position}
@@ -27,48 +25,47 @@ function Hotspot({ position, label, hidden, onClick }) {
   );
 }
 
-export default function Car({ onSelect, activeSection }) {
+export default function Car({ onSelect, activeSection, isFreeRoam }) {
   const { scene } = useGLTF("/models/car/scene.gltf");
-  const isPanelOpen = Boolean(activeSection);
+  const showHotspots = !activeSection && !isFreeRoam;
 
   return (
     <group>
       <primitive object={scene} />
 
-      <Hotspot
-        position={[0, 0.5, 2.2]}
-        label="ABOUT"
-        hidden={isPanelOpen}
-        onClick={() => onSelect("about")}
-      />
+      {showHotspots && (
+        <>
+          <Hotspot
+            position={[0, 0.5, 2.2]}
+            label="ABOUT"
+            onClick={() => onSelect("about")}
+          />
 
-      <Hotspot
-        position={[-1.05, 0.45, 0.2]}
-        label="SKILLS"
-        hidden={isPanelOpen}
-        onClick={() => onSelect("skills")}
-      />
+          <Hotspot
+            position={[-1.05, 0.45, 0.2]}
+            label="SKILLS"
+            onClick={() => onSelect("skills")}
+          />
 
-      <Hotspot
-        position={[1.05, 0.45, 0.2]}
-        label="EXPERIENCE"
-        hidden={isPanelOpen}
-        onClick={() => onSelect("experience")}
-      />
+          <Hotspot
+            position={[1.05, 0.45, 0.2]}
+            label="EXPERIENCE"
+            onClick={() => onSelect("experience")}
+          />
 
-      <Hotspot
-        position={[0, 0.55, -2.2]}
-        label="PROJECTS"
-        hidden={isPanelOpen}
-        onClick={() => onSelect("projects")}
-      />
+          <Hotspot
+            position={[0, 0.55, -2.2]}
+            label="PROJECTS"
+            onClick={() => onSelect("projects")}
+          />
 
-      <Hotspot
-        position={[0, 1.05, -0.1]}
-        label="CONTACT"
-        hidden={isPanelOpen}
-        onClick={() => onSelect("contact")}
-      />
+          <Hotspot
+            position={[0, 1.05, -0.1]}
+            label="CONTACT"
+            onClick={() => onSelect("contact")}
+          />
+        </>
+      )}
     </group>
   );
 }

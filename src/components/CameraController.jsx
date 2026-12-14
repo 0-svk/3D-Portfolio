@@ -5,11 +5,11 @@ import { CameraControls } from "@react-three/drei";
 const DEFAULT_POS = [4.5, 0.95, 5.2];
 const DEFAULT_TARGET = [0, 0, 0];
 const HERO_OFFSET = [-0.95, -0.12, 0];
-
+const FREE_ROAM_VIEW = { pos: [4.2, 1.3, 4.8], offset: [0, 0, 0] };
 const SECTION_VIEWS = {
   about:      { pos: [1.1, 1.05, 6.2],  offset: [1.15, -0.05, 0] },
   skills:     { pos: [-5.6, 1.2, 2.8],  offset: [1.15, -0.05, 0] },
-  experience: { pos: [5.6, 1.2, 2.8],   offset: [1.15, -0.05, 0] },
+  experience: { pos: [6.8, 1.35, 3.4],  offset: [0.85, -0.05, 0] },
   projects:   { pos: [-4.4, 1.2, -5.2], offset: [1.15, -0.05, 0] },
   contact:    { pos: [4.4, 2.8, 5.0],   offset: [1.15, -0.05, 0] }
 };
@@ -27,17 +27,21 @@ function getResponsiveFraming(pos, offset, width, height) {
   };
 }
 
-export default function CameraController({ command, activeSection }) {
+export default function CameraController({ command, activeSection, isFreeRoam }) {
   const controlsRef = useRef(null);
   const hasMounted = useRef(false);
   const { size } = useThree();
 
-  // Apply initial hero framing & adapt smoothly on window resize / rotation
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
 
-    const base = activeSection ? SECTION_VIEWS[activeSection] : null;
+    const base = isFreeRoam
+      ? FREE_ROAM_VIEW
+      : activeSection
+        ? SECTION_VIEWS[activeSection]
+        : null;
+
     const rawPos = base ? base.pos : DEFAULT_POS;
     const rawOffset = base ? base.offset : HERO_OFFSET;
     const { pos, offset } = getResponsiveFraming(rawPos, rawOffset, size.width, size.height);
@@ -47,8 +51,7 @@ export default function CameraController({ command, activeSection }) {
 
     controls.setLookAt(...pos, ...DEFAULT_TARGET, animate);
     controls.setFocalOffset(...offset, animate);
-  }, [activeSection, size.width, size.height]);
-
+  }, [activeSection, isFreeRoam, size.width, size.height]);
   // Handle bottom navigation arrows and reset button
   useEffect(() => {
     const controls = controlsRef.current;
@@ -89,13 +92,13 @@ export default function CameraController({ command, activeSection }) {
       makeDefault
       smoothTime={0.55}
       draggingSmoothTime={0.14}
-      azimuthRotateSpeed={0.8}
-      polarRotateSpeed={0.8}
-      dollySpeed={0.75}
-      minDistance={3.2}
-      maxDistance={12}
-      minPolarAngle={Math.PI / 6}
-      maxPolarAngle={Math.PI / 2}
+      azimuthRotateSpeed={isFreeRoam ? 1.0 : 0.8}
+      polarRotateSpeed={isFreeRoam ? 1.0 : 0.8}
+      dollySpeed={isFreeRoam ? 1.0 : 0.75}
+      minDistance={isFreeRoam ? 2.0 : 3.2}
+      maxDistance={isFreeRoam ? 15 : 12}
+      minPolarAngle={isFreeRoam ? 0.05 : Math.PI / 6}
+      maxPolarAngle={isFreeRoam ? Math.PI - 0.05 : Math.PI / 2}
     />
   );
 }

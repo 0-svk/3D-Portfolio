@@ -5,7 +5,7 @@ import { Stage } from "@react-three/drei";
 import Car from "./Car";
 import CameraController from "./CameraController";
 
-export default function Scene({ command, activeSection, onSelect }) {
+export default function Scene({ command, activeSection, isFreeRoam, onSelect }) {
   return (
     <Canvas
       shadows
@@ -31,11 +31,19 @@ export default function Scene({ command, activeSection, onSelect }) {
           adjustCamera={false}
           preset="rembrandt"
         >
-          <Car onSelect={onSelect} activeSection={activeSection} />
+          <Car
+            onSelect={onSelect}
+            activeSection={activeSection}
+            isFreeRoam={isFreeRoam}
+          />
         </Stage>
       </Suspense>
 
-      <CameraController command={command} activeSection={activeSection} />
+      <CameraController
+        command={command}
+        activeSection={activeSection}
+        isFreeRoam={isFreeRoam}
+      />
     </Canvas>
   );
 }

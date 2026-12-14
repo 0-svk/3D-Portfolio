@@ -86,3 +86,44 @@
     font-size: 16px;
   }
 }
+.free-roam-pill {
+  margin-left: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 18, 24, 0.78);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.free-roam-pill:hover,
+.free-roam-pill.active {
+  background: #ed2638;
+  border-color: #ed2638;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(237, 38, 56, 0.45);
+}
+
+.free-roam-pill:active {
+  transform: scale(0.96);
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .free-roam-pill {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 8.5px;
+  }
+}

@@ -1,14 +1,16 @@
-
 import "./Navigation.css";
 
-export default function Navigation({ onNavigate }) {
+export default function Navigation({
+  onNavigate,
+  isFreeRoam,
+  onToggleFreeRoam
+}) {
   return (
     <div className="navigation">
-
       <button
         className="nav-button"
         onClick={() => onNavigate("left")}
-        title="Rotate left"
+        aria-label="Rotate left"
       >
         &#8592;
       </button>
@@ -16,7 +18,7 @@ export default function Navigation({ onNavigate }) {
       <button
         className="nav-button"
         onClick={() => onNavigate("up")}
-        title="Look up"
+        aria-label="Tilt up"
       >
         &#8593;
       </button>
@@ -24,7 +26,7 @@ export default function Navigation({ onNavigate }) {
       <button
         className="nav-button"
         onClick={() => onNavigate("down")}
-        title="Look down"
+        aria-label="Tilt down"
       >
         &#8595;
       </button>
@@ -32,7 +34,7 @@ export default function Navigation({ onNavigate }) {
       <button
         className="nav-button"
         onClick={() => onNavigate("right")}
-        title="Rotate right"
+        aria-label="Rotate right"
       >
         &#8594;
       </button>
@@ -40,11 +42,19 @@ export default function Navigation({ onNavigate }) {
       <button
         className="nav-button reset-button"
         onClick={() => onNavigate("reset")}
-        title="Reset camera"
+        title="Reset view"
+        aria-label="Reset view"
       >
-        &#8635;
+        &#8634;
       </button>
 
+      <button
+        className={`free-roam-pill ${isFreeRoam ? "active" : ""}`}
+        onClick={onToggleFreeRoam}
+        title={isFreeRoam ? "Exit Free Roam" : "Enter Free Roam"}
+      >
+        {isFreeRoam ? "EXIT ROAM" : "FREE ROAM"}
+      </button>
     </div>
   );
 }

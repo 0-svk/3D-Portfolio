@@ -36,6 +36,13 @@ function decodeHtml(text) {
   return txt.value;
 }
 
+function formatTime(seconds) {
+  if (!seconds || Number.isNaN(seconds)) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
 export default function MusicPlayer() {
   const [isOpen, setIsOpen] = useState(false);
   const [showHighlight, setShowHighlight] = useState(true);
@@ -43,17 +50,20 @@ export default function MusicPlayer() {
   const [results, setResults] = useState(DEFAULT_TRACKS);
   const [currentTrack, setCurrentTrack] = useState(DEFAULT_TRACKS[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(65);
+  const [isMuted, setIsMuted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
   const playerRef = useRef(null);
   const isReadyRef = useRef(false);
   const userInteractedRef = useRef(false);
   const fallbackAttemptedRef = useRef(false);
 
-  // Fallback if the default Golden Brown video blocks embedding
   const loadEmbeddableGoldenBrown = async () => {
     if (!API_KEY || fallbackAttemptedRef.current) return;
     fallbackAttemptedRef.current = true;
@@ -84,11 +94,11 @@ export default function MusicPlayer() {
         playerRef.current.playVideo();
       }
     } catch {
-      // Ignore silent fallback error
+      // Silent fallback
     }
   };
 
-  // Load YouTube IFrame Player API once
+  // Initialize hidden YouTube IFrame player
   useEffect(() => {
     const initPlayer = () => {
       if (playerRef.current) return;
@@ -107,10 +117,12 @@ export default function MusicPlayer() {
           onReady: (event) => {
             isReadyRef.current = true;
             event.target.setVolume(volume);
+            setDuration(event.target.getDuration() || 0);
           },
           onStateChange: (event) => {
             if (event.data === window.YT.PlayerState.PLAYING) {
               setIsPlaying(true);
+              setDuration(event.target.getDuration() || 0);
             } else if (
               event.data === window.YT.PlayerState.PAUSED ||
               event.data === window.YT.PlayerState.ENDED
@@ -119,7 +131,6 @@ export default function MusicPlayer() {
             }
           },
           onError: (event) => {
-            // 101 / 150 = video owner disabled embedding
             if (event.data === 101 || event.data === 150) {
               loadEmbeddableGoldenBrown();
             }
@@ -142,7 +153,23 @@ export default function MusicPlayer() {
     }
   }, []);
 
-  // Auto-start Golden Brown on the visitor's first click anywhere if they haven't searched/paused
+  // Poll playback progress for the Spotify-style seek bar
+  useEffect(() => {
+    if (!isPlaying) return;
+
+    const timer = setInterval(() => {
+      if (isReadyRef.current && playerRef.current) {
+        const curr = playerRef.current.getCurrentTime?.() || 0;
+        const dur = playerRef.current.getDuration?.() || 0;
+        setCurrentTime(curr);
+        if (dur) setDuration(dur);
+      }
+    }, 500);
+
+    return () => clearInterval(timer);
+  }, [isPlaying]);
+
+  // Auto-start Golden Brown on first page click if user hasn't interacted with player
   useEffect(() => {
     const handleFirstInteraction = (e) => {
       if (userInteractedRef.current) return;
@@ -158,18 +185,23 @@ export default function MusicPlayer() {
     return () => window.removeEventListener("pointerdown", handleFirstInteraction);
   }, []);
 
-  // Close dropdown when clicking outside the music bar
+  // Auto-focus search input when popup opens & close on Escape
   useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+    if (!isOpen) return;
+    setTimeout(() => inputRef.current?.focus(), 60);
+
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
         setIsOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+    window.addEventListener("keydown", handleEsc, true);
+    return () => window.removeEventListener("keydown", handleEsc, true);
+  }, [isOpen]);
 
-  const togglePlay = () => {
+  const togglePlay = (e) => {
+    e?.stopPropagation();
     userInteractedRef.current = true;
     setShowHighlight(false);
     if (!isReadyRef.current || !playerRef.current) return;
@@ -185,19 +217,42 @@ export default function MusicPlayer() {
     userInteractedRef.current = true;
     setShowHighlight(false);
     setCurrentTrack(track);
-    setIsOpen(false);
-    if (!isReadyRef.current || !playerRef.current) return;
+    setCurrentTime(0);
+    setIsOpen(false); // Immediately return to the 3D view once selected
 
+    if (!isReadyRef.current || !playerRef.current) return;
     playerRef.current.loadVideoById(track.id);
     playerRef.current.playVideo();
     setIsPlaying(true);
   };
 
+  const handleSeek = (e) => {
+    const newTime = Number(e.target.value);
+    setCurrentTime(newTime);
+    if (isReadyRef.current && playerRef.current) {
+      playerRef.current.seekTo(newTime, true);
+    }
+  };
+
   const handleVolumeChange = (e) => {
     const val = Number(e.target.value);
     setVolume(val);
+    setIsMuted(val === 0);
     if (isReadyRef.current && playerRef.current) {
       playerRef.current.setVolume(val);
+      if (val > 0) playerRef.current.unMute?.();
+    }
+  };
+
+  const toggleMute = () => {
+    if (!isReadyRef.current || !playerRef.current) return;
+    if (isMuted) {
+      playerRef.current.unMute?.();
+      playerRef.current.setVolume(volume || 50);
+      setIsMuted(false);
+    } else {
+      playerRef.current.mute?.();
+      setIsMuted(true);
     }
   };
 
@@ -205,7 +260,6 @@ export default function MusicPlayer() {
     e.preventDefault();
     userInteractedRef.current = true;
     setShowHighlight(false);
-    setIsOpen(true);
 
     const trimmed = query.trim();
     if (!trimmed) {
@@ -257,18 +311,20 @@ export default function MusicPlayer() {
     }
   };
 
+  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+
   return (
-    <div ref={wrapperRef} className="music-player-wrapper">
-      {/* Offscreen YouTube player */}
+    <div ref={wrapperRef} className="music-root">
+      {/* Hidden YouTube Player */}
       <div className="yt-offscreen">
         <div id="yt-hidden-player" />
       </div>
 
-      {/* Top-Center YouTube-Style Search & Player Bar */}
-      <div className={`music-header-bar ${showHighlight ? "highlighted" : ""}`}>
+      {/* Top-Center Compact Pill with Scrolling Song Name */}
+      <div className={`music-header-pill ${showHighlight ? "highlighted" : ""}`}>
         <button
           type="button"
-          className={`music-play-btn ${isPlaying ? "playing" : ""}`}
+          className="music-play-btn"
           onClick={togglePlay}
           title={isPlaying ? "Pause" : `Play ${currentTrack.title}`}
           aria-label={isPlaying ? "Pause" : "Play"}
@@ -276,53 +332,48 @@ export default function MusicPlayer() {
           {isPlaying ? "❚❚" : "▶"}
         </button>
 
-        <form className="music-bar-form" onSubmit={handleSearch}>
-          <input
-            type="text"
-            className="music-bar-input"
-            placeholder={`Search any song... (${currentTrack.title})`}
-            value={query}
-            onFocus={() => {
-              setIsOpen(true);
-              setShowHighlight(false);
-            }}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.stopPropagation()}
-          />
-          <button
-            type="submit"
-            className="music-bar-search-btn"
-            disabled={loading}
-            title="Search YouTube"
-          >
-            {loading ? "..." : "SEARCH"}
-          </button>
-        </form>
+        <button
+          type="button"
+          className="music-marquee-trigger"
+          onClick={() => {
+            setIsOpen(true);
+            setShowHighlight(false);
+          }}
+          title="Click to search songs & open player"
+        >
+          <span className={`eq-bars ${isPlaying ? "active" : ""}`}>
+            <i />
+            <i />
+            <i />
+          </span>
+
+          <div className="marquee-viewport">
+            <div className="marquee-track">
+              <span>
+                {showHighlight
+                  ? `Search any song • Default: ${currentTrack.title}`
+                  : `${currentTrack.title} — ${currentTrack.channel}`}
+              </span>
+              <span aria-hidden="true">
+                {showHighlight
+                  ? `Search any song • Default: ${currentTrack.title}`
+                  : `${currentTrack.title} — ${currentTrack.channel}`}
+              </span>
+            </div>
+          </div>
+        </button>
 
         <button
           type="button"
-          className="music-bar-toggle"
+          className="music-open-btn"
           onClick={() => {
-            setIsOpen((prev) => !prev);
+            setIsOpen(true);
             setShowHighlight(false);
           }}
-          title="Playlist & Volume"
-          aria-label="Toggle playlist"
         >
-          {isOpen ? "▴" : "▾"}
+          SEARCH
         </button>
       </div>
-
-      {/* Subtle Now-Playing Indicator when playing & dropdown is closed */}
-      {!isOpen && !showHighlight && (
-        <div className="now-playing-caption">
-          <span className={`eq-dot ${isPlaying ? "active" : ""}`} />
-          <span className="now-playing-text">
-            {isPlaying ? `Playing: ${currentTrack.title}` : `Default: ${currentTrack.title}`}
-          </span>
-        </div>
-      )}
-
       {/* Homepage Feature Highlight Callout */}
       {showHighlight && !isOpen && (
         <div className="music-callout">
@@ -330,7 +381,7 @@ export default function MusicPlayer() {
           <div className="callout-content">
             <span className="callout-badge">LIVE SOUNDTRACK</span>
             <p className="callout-text">
-              Search any song to vibe while exploring — or hit play for{" "}
+              Click above to search any song — or hit play for{" "}
               <strong>Golden Brown</strong>.
             </p>
           </div>
@@ -343,63 +394,159 @@ export default function MusicPlayer() {
             ×
           </button>
         </div>
-      )}
-
-      {/* Dropdown Results & Volume Drawer */}
+      )}    
+      {/* Spotify-Style Popup Modal */}
       {isOpen && (
-        <div className="music-drawer">
-          <div className="music-drawer-header">
-            <span className="music-drawer-title">
-              {query.trim() ? "SEARCH RESULTS" : "DEFAULT SOUNDTRACK"}
-            </span>
-            <button
-              type="button"
-              className="music-close-btn"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close music drawer"
-            >
-              ×
-            </button>
-          </div>
-
-          {error && <p className="music-error">{error}</p>}
-
-          <div className="music-results">
-            {results.map((track) => (
+        <div
+          className="spotify-backdrop"
+          onClick={() => setIsOpen(false)}
+        >
+          <div
+            className="spotify-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="spotify-header">
+              <div className="spotify-title-group">
+                <span className="spotify-dot" />
+                <span className="spotify-heading">SOUNDTRACK PLAYER</span>
+              </div>
               <button
-                key={track.id}
                 type="button"
-                className={`music-track-item ${
-                  currentTrack?.id === track.id ? "active" : ""
-                }`}
-                onClick={() => playTrack(track)}
+                className="spotify-close"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close player"
               >
-                <img
-                  src={track.thumbnail}
-                  alt=""
-                  className="music-track-thumb"
-                />
-                <div className="music-track-info">
-                  <span className="music-track-name">{track.title}</span>
-                  <span className="music-track-channel">{track.channel}</span>
-                </div>
+                ×
               </button>
-            ))}
-          </div>
+            </div>
 
-          <div className="music-volume-row">
-            <span className="volume-label">VOL</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={volume}
-              onChange={handleVolumeChange}
-              className="volume-slider"
-            />
+            {/* Search Form */}
+            <form className="spotify-search-form" onSubmit={handleSearch}>
+              <input
+                ref={inputRef}
+                type="text"
+                className="spotify-search-input"
+                placeholder="What do you want to listen to?"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+              <button
+                type="submit"
+                className="spotify-search-submit"
+                disabled={loading}
+              >
+                {loading ? "..." : "SEARCH"}
+              </button>
+            </form>
+
+            {error && <p className="spotify-error">{error}</p>}
+
+            {/* Results List */}
+            <div className="spotify-results-label">
+              {query.trim() ? "SEARCH RESULTS" : "RECOMMENDED TRACKS"}
+            </div>
+
+            <div className="spotify-results">
+              {results.map((track) => {
+                const isCurrent = currentTrack?.id === track.id;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    className={`spotify-track-row ${isCurrent ? "active" : ""}`}
+                    onClick={() => playTrack(track)}
+                  >
+                    <img
+                      src={track.thumbnail}
+                      alt=""
+                      className="spotify-thumb"
+                    />
+                    <div className="spotify-track-meta">
+                      <span className="spotify-track-title">{track.title}</span>
+                      <span className="spotify-track-artist">
+                        {track.channel}
+                      </span>
+                    </div>
+                    <span className="spotify-row-badge">
+                      {isCurrent && isPlaying ? "PLAYING" : "PLAY"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Spotify-Style Bottom Player Bar (Duration + Controls + Volume) */}
+            <div className="spotify-player-bar">
+              <div className="spotify-now-playing">
+                <img
+                  src={currentTrack.thumbnail}
+                  alt=""
+                  className="spotify-mini-thumb"
+                />
+                <div className="spotify-mini-meta">
+                  <span className="spotify-mini-title">
+                    {currentTrack.title}
+                  </span>
+                  <span className="spotify-mini-artist">
+                    {currentTrack.channel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Seek / Duration Bar */}
+              <div className="spotify-seek-row">
+                <span className="time-label">{formatTime(currentTime)}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max={duration || 100}
+                  step="1"
+                  value={currentTime}
+                  onChange={handleSeek}
+                  className="spotify-slider seek-slider"
+                  style={{ "--progress": `${progressPercent}%` }}
+                />
+                <span className="time-label">{formatTime(duration)}</span>
+              </div>
+
+              {/* Play/Pause & Volume Row */}
+              <div className="spotify-controls-row">
+                <button
+                  type="button"
+                  className="spotify-main-play"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                >
+                  {isPlaying ? "❚❚" : "▶"}
+                </button>
+
+                <div className="spotify-volume-group">
+                  <button
+                    type="button"
+                    className="volume-mute-btn"
+                    onClick={toggleMute}
+                    title={isMuted ? "Unmute" : "Mute"}
+                  >
+                    {isMuted || volume === 0 ? "MUTE" : "VOL"}
+                  </button>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={isMuted ? 0 : volume}
+                    onChange={handleVolumeChange}
+                    className="spotify-slider volume-slider"
+                    style={{ "--progress": `${isMuted ? 0 : volume}%` }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
     </div>
+    
   );
 }

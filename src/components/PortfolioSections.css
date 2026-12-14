@@ -1,0 +1,182 @@
+
+.sections-container {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.section-navigation {
+  position: absolute;
+  top: 90px;
+  right: 6%;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.section-link {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.25s ease;
+}
+
+.section-link:hover,
+.section-link.active {
+  color: #ed2638;
+}
+
+.section-panel {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  transform: translateY(-50%);
+  width: min(430px, 88vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 35px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(14, 14, 18, 0.92);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+  animation: panelEnter 0.35s ease;
+}
+
+.section-close {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.section-close:hover {
+  color: #ed2638;
+}
+
+.section-number {
+  font-size: 11px;
+  color: #ed2638;
+  letter-spacing: 2px;
+}
+
+.section-subtitle {
+  margin-top: 25px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #999;
+}
+
+.section-panel h2 {
+  margin-top: 12px;
+  font-size: clamp(27px, 4vw, 38px);
+  letter-spacing: -1px;
+}
+
+.section-description {
+  margin-top: 20px;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.section-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.detail-item,
+.skill-tags span {
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  color: #ddd;
+  font-size: 11px;
+}
+
+.skill-groups,
+.section-entries {
+  margin-top: 25px;
+  display: grid;
+  gap: 22px;
+}
+
+.skill-group h3,
+.section-entry h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.section-entry {
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.entry-company {
+  display: block;
+  margin-top: 7px;
+  color: #ed2638;
+  font-size: 12px;
+}
+
+.section-entry p {
+  margin-top: 12px;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translate(20px, -50%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (max-width: 768px) {
+  .section-navigation {
+    top: 85px;
+    left: 5%;
+    right: 5%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .section-link {
+    font-size: 9px;
+  }
+
+  .section-panel {
+    right: 5%;
+    width: 90%;
+    padding: 25px;
+    max-height: 55vh;
+  }
+}

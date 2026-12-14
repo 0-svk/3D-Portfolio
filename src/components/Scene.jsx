@@ -1,21 +1,19 @@
+
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-
-import {
-  OrbitControls,
-  Stage
-} from "@react-three/drei";
+import { Stage } from "@react-three/drei";
 
 import Car from "./Car";
+import CameraController from "./CameraController";
 
-export default function Scene() {
+export default function Scene({ command }) {
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
       camera={{
-        position: [3.8, 0.85, 4.4], // Low 3/4 front angle showing the left side
-        fov: 32, // Tighter lens reduces distortion for a studio hero look
+        position: [3.8, 0.85, 4.4],
+        fov: 32,
         near: 0.1,
         far: 1000
       }}
@@ -38,15 +36,7 @@ export default function Scene() {
         </Stage>
       </Suspense>
 
-      <OrbitControls
-        makeDefault
-        target={[0, 0, 0]} // Centers the car vertically and horizontally
-        enableDamping
-        dampingFactor={0.08}
-        minDistance={3}
-        maxDistance={12}
-        maxPolarAngle={Math.PI / 2}
-      />
+      <CameraController command={command} />
     </Canvas>
   );
 }

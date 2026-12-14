@@ -105,8 +105,11 @@ const navigation = [
   { id: "contact", label: "CONTACT" }
 ];
 
-export default function PortfolioSections() {
-  const [activeSection, setActiveSection] = useState(null);
+export default function PortfolioSections({
+  activeSection,
+  onSelect
+}) {
+  
 
   const data = activeSection
     ? sections[activeSection]
@@ -125,10 +128,8 @@ export default function PortfolioSections() {
                 : "section-link"
             }
             onClick={() =>
-              setActiveSection(
-                activeSection === item.id ? null : item.id
-              )
-            }
+  onSelect(activeSection === item.id ? null : item.id)
+}
           >
             {item.label}
           </button>
@@ -140,7 +141,7 @@ export default function PortfolioSections() {
 
           <button
             className="section-close"
-            onClick={() => setActiveSection(null)}
+            onClick={() => onSelect(null)}
             aria-label="Close section"
           >
             ×

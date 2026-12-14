@@ -5,17 +5,17 @@ import { Stage } from "@react-three/drei";
 import Car from "./Car";
 import CameraController from "./CameraController";
 
-export default function Scene({ command }) {
+export default function Scene({ command, activeSection, onSelect }) {
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
       camera={{
-  position: [4.5, 0.95, 5.2],
-  fov: 32,
-  near: 0.1,
-  far: 1000
-}}
+        position: [4.5, 0.95, 5.2],
+        fov: 32,
+        near: 0.1,
+        far: 1000
+      }}
       gl={{
         antialias: true,
         powerPreference: "high-performance"
@@ -31,11 +31,11 @@ export default function Scene({ command }) {
           adjustCamera={false}
           preset="rembrandt"
         >
-          <Car />
+          <Car onSelect={onSelect} activeSection={activeSection} />
         </Stage>
       </Suspense>
 
-      <CameraController command={command} />
+      <CameraController command={command} activeSection={activeSection} />
     </Canvas>
   );
 }

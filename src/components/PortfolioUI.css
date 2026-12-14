@@ -1,0 +1,156 @@
+
+.portfolio-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.top-header {
+  position: absolute;
+  top: 35px;
+  left: 6%;
+  right: 6%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.brand-icon {
+  background: #e21b2d;
+  padding: 10px;
+  border-radius: 5px;
+  letter-spacing: 0;
+}
+
+.header-status {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #c5c5c5;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e21b2d;
+  box-shadow: 0 0 10px #e21b2d;
+}
+
+.hero-content {
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  transform: translateY(-50%);
+  max-width: 390px;
+}
+
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #e21b2d;
+  margin-bottom: 25px;
+}
+
+.hero-content h1 {
+  font-size: clamp(42px, 5vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -3px;
+  font-weight: 900;
+}
+
+.hero-content h1 span {
+  color: #e21b2d;
+}
+
+.hero-description {
+  margin-top: 25px;
+  max-width: 330px;
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.explore-button {
+  pointer-events: auto;
+  margin-top: 30px;
+  padding: 16px 22px;
+
+  display: flex;
+  align-items: center;
+  gap: 25px;
+
+  background: #e21b2d;
+  border: none;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.explore-button:hover {
+  background: white;
+  color: #111;
+  transform: translateY(-3px);
+}
+
+.explore-button span {
+  font-size: 20px;
+}
+
+.bottom-label {
+  position: absolute;
+  bottom: 30px;
+  left: 6%;
+  right: 6%;
+
+  display: flex;
+  justify-content: space-between;
+
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #777;
+}
+
+@media (max-width: 768px) {
+  .hero-content {
+    top: 30%;
+    left: 6%;
+    max-width: 300px;
+  }
+
+  .hero-content h1 {
+    font-size: 48px;
+  }
+
+  .hero-description {
+    font-size: 12px;
+  }
+
+  .header-status {
+    font-size: 9px;
+  }
+
+  .bottom-label {
+    font-size: 8px;
+  }
+}

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import Scene from "./components/Scene";
 import Navigation from "./components/Navigation";
+import PortfolioUI from "./components/PortfolioUI";
 
 import "./App.css";
 
@@ -24,7 +25,13 @@ function App() {
 
       <Scene command={command} />
 
-      <Navigation onNavigate={handleNavigate} />
+      <PortfolioUI
+        onExplore={() => handleNavigate("reset")}
+      />
+
+      <Navigation
+        onNavigate={handleNavigate}
+      />
 
     </main>
   );

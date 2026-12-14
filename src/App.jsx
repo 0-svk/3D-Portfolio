@@ -14,21 +14,30 @@ function App() {
   });
 
   const [activeSection, setActiveSection] = useState(null);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
+
+  const handleSelectSection = (section) => {
+    setActiveSection(section);
+    setIsHeroVisible(!section);
+  };
 
   const handleNavigate = (type) => {
     if (type === "reset") {
       setActiveSection(null);
+      setIsHeroVisible(true);
+    } else {
+      setIsHeroVisible(false);
     }
+
     setCommand((previous) => ({
       type,
       id: previous.id + 1
     }));
   };
 
-  // Press Escape to close any open section panel
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setActiveSection(null);
+      if (e.key === "Escape") handleSelectSection(null);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -39,16 +48,17 @@ function App() {
       <Scene
         command={command}
         activeSection={activeSection}
-        onSelect={setActiveSection}
+        onSelect={handleSelectSection}
       />
 
       <PortfolioUI
-        onExplore={() => setActiveSection("about")}
+        showHero={isHeroVisible}
+        onExplore={() => handleSelectSection("about")}
       />
 
       <PortfolioSections
         activeSection={activeSection}
-        onSelect={setActiveSection}
+        onSelect={handleSelectSection}
       />
 
       <Navigation onNavigate={handleNavigate} />

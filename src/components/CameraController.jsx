@@ -5,20 +5,19 @@ const DEFAULT_POS = [4.5, 0.95, 5.2];
 const DEFAULT_TARGET = [0, 0, 0];
 const HERO_OFFSET = [-0.95, -0.12, 0];
 
-// Smooth camera angles for each portfolio section (shifted slightly left so the right panel doesn't cover the car)
+// Pulled back + shifted left (X: 1.15) so the right panel never covers the car
 const SECTION_VIEWS = {
-  about:      { pos: [0.8, 0.9, 5.2],   offset: [0.65, -0.05, 0] },
-  skills:     { pos: [-4.8, 1.1, 2.2],  offset: [0.65, -0.05, 0] },
-  experience: { pos: [4.8, 1.1, 2.2],   offset: [0.65, -0.05, 0] },
-  projects:   { pos: [-3.6, 1.1, -4.4], offset: [0.65, -0.05, 0] },
-  contact:    { pos: [3.6, 2.5, 4.2],   offset: [0.65, -0.05, 0] }
+  about:      { pos: [1.1, 1.05, 6.2],  offset: [1.15, -0.05, 0] },
+  skills:     { pos: [-5.6, 1.2, 2.8],  offset: [1.15, -0.05, 0] },
+  experience: { pos: [5.6, 1.2, 2.8],   offset: [1.15, -0.05, 0] },
+  projects:   { pos: [-4.4, 1.2, -5.2], offset: [1.15, -0.05, 0] },
+  contact:    { pos: [4.4, 2.8, 5.0],   offset: [1.15, -0.05, 0] }
 };
 
 export default function CameraController({ command, activeSection }) {
   const controlsRef = useRef(null);
   const hasMounted = useRef(false);
 
-  // Set initial hero framing immediately on load
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
@@ -27,7 +26,6 @@ export default function CameraController({ command, activeSection }) {
     controls.setFocalOffset(...HERO_OFFSET, false);
   }, []);
 
-  // Glide camera when a portfolio section opens or closes
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
@@ -47,7 +45,6 @@ export default function CameraController({ command, activeSection }) {
     }
   }, [activeSection]);
 
-  // Handle bottom navigation arrows and reset button
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls || !command) return;
@@ -83,11 +80,11 @@ export default function CameraController({ command, activeSection }) {
     <CameraControls
       ref={controlsRef}
       makeDefault
-      smoothTime={1.1}
-      draggingSmoothTime={0.25}
-      azimuthRotateSpeed={0.65}
-      polarRotateSpeed={0.65}
-      dollySpeed={0.6}
+      smoothTime={0.55}          // Faster, snappier 60fps-like transitions
+      draggingSmoothTime={0.14}  // Immediate, responsive mouse drag
+      azimuthRotateSpeed={0.8}
+      polarRotateSpeed={0.8}
+      dollySpeed={0.75}
       minDistance={3.5}
       maxDistance={10}
       minPolarAngle={Math.PI / 6}

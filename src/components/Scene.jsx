@@ -14,8 +14,8 @@ export default function Scene() {
       shadows
       dpr={[1, 2]}
       camera={{
-        position: [0, 1.4, 5.5], // X=0 for dead-on front, Y=1.4 to show the hood, Z=5.5 for framing
-        fov: 40,
+        position: [3.8, 0.85, 4.4], // Low 3/4 front angle showing the left side
+        fov: 32, // Tighter lens reduces distortion for a studio hero look
         near: 0.1,
         far: 1000
       }}
@@ -40,7 +40,7 @@ export default function Scene() {
 
       <OrbitControls
         makeDefault
-        target={[0, 0, 0]} // Lowered from 0.4 to move the car up into the center
+        target={[0, 0, 0]} // Centers the car vertically and horizontally
         enableDamping
         dampingFactor={0.08}
         minDistance={3}

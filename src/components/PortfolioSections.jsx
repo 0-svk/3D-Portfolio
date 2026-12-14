@@ -47,7 +47,7 @@ const sections = {
       },
       {
         name: "Networking & Testing",
-        items: ["Network Monitoring", "Telemetry Analysis", "Cypress", "API Validation", "Git"]
+        items: ["Network Monitoring", "Java BDD", "Selenium", "API Validation", "Git"]
       }
     ]
   },
